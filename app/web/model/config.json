@@ -1,0 +1,10 @@
+{
+  "file": "mukh-249b7a1028.onnx",
+  "amber_from": 0.2704,
+  "red_from": 0.6586,
+  "photo_limits": {
+    "min_brightness": 59.4,
+    "max_brightness": 211.5,
+    "min_sharpness": 10.7
+  }
+}

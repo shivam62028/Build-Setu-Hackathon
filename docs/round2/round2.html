@@ -1,0 +1,83 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Mukh Drishti, BuildSetu 2026 Round 2</title>
+<style>
+@page{size:A4;margin:16mm 17mm 17mm}
+body{font:10.5pt/1.42 Calibri,Carlito,sans-serif;color:#222;margin:0}
+h1{font-size:23pt;color:#8e2a3a;margin:0 0 2pt;line-height:1.1}h2{font-size:14.5pt;margin:15pt 0 5pt;break-after:avoid}h3{font-size:11.5pt;margin:10pt 0 3pt;break-after:avoid}
+p{margin:0 0 6pt}.meta{color:#555;margin-bottom:9pt}
+table{border-collapse:collapse;width:100%;margin:4pt 0 8pt;font-size:9.8pt}tr,figure{break-inside:avoid}
+th,td{border:.75pt solid #bdbdbd;padding:3.2pt 6pt;text-align:left;vertical-align:top}th{background:#f1f1ef}
+td.n{white-space:nowrap}ul,ol{margin:0 0 6pt;padding-left:15pt}li{margin-bottom:2.5pt}
+.shots{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12pt;margin:6pt 0 8pt}figure{margin:0}figure img{width:100%;border:.75pt solid #bdbdbd;display:block}
+.side{display:grid;grid-template-columns:2.1fr 1fr;gap:12pt;margin-top:4pt}figcaption{font-size:9pt;color:#555;margin-top:2pt}
+.new{break-before:page}.todo{background:#ffe98a;padding:0 3pt}.two{display:grid;grid-template-columns:1.45fr 1fr;gap:16pt;align-items:start}
+</style>
+<h1>Mukh Drishti</h1>
+<p class="meta">BuildSetu 2026, Round 2. Team PowerRangersSPD, Shivam Kumar, Bangalore Institute of Technology.<br>Status on 27 December 2026. Code: <span class="todo">GitHub link to add</span> Demo: <span class="todo">demo link to add</span></p>
+<p>Mukh Drishti is a phone web app for ASHA workers. The worker takes a photo of the mouth, the app gives a risk colour, and a referred patient stays on a list until a doctor has seen them. If the patient does not go, the app records why. It is a student prototype, not a diagnosis.</p>
+
+<h2>1. Build plan</h2>
+<table><tr><th>Feature</th><th>Status</th><th>What is left</th></tr>
+<tr><td>Photo screen with light and blur check</td><td class="n">Working on laptop</td><td>Test with real phone cameras</td></tr>
+<tr><td>Risk colour from the model, offline</td><td class="n">Working on laptop</td><td>Measure speed on a low-cost phone. Reject photos that are not of a mouth</td></tr>
+<tr><td>Referral list, 7-day overdue flag, reason</td><td class="n">Working on laptop</td><td>Get the reasons and time limits checked by a health worker or doctor</td></tr>
+<tr><td>Supervisor page</td><td class="n">Working on laptop</td><td>Separate logins. Today everyone shares one access code</td></tr>
+<tr><td>Marked area, old and new photo side by side</td><td class="n">Working on laptop</td><td>Ask a dentist if the marked area is useful</td></tr>
+<tr><td>Hindi, printable referral slip</td><td class="n">Not started</td><td>Planned for 8 to 11 January</td></tr></table>
+<p><b>Tech stack.</b> The phone side is a plain web app that saves cases in the browser (IndexedDB) and runs the model with ONNX Runtime Web. The server is FastAPI with SQLite now and PostgreSQL when hosted. The model is trained in PyTorch and scikit-learn on my GTX 1650 laptop.</p>
+<table><tr><th style="width:24%">Dates</th><th>Work</th></tr>
+<tr><td>30 Dec to 2 Jan</td><td>Test on real phones, fix the camera screen, put the demo online</td></tr>
+<tr><td>2 to 7 Jan</td><td>Improve the model, reject photos that are not of a mouth, ask a dentist or health worker to check the app</td></tr>
+<tr><td>6 to 9 Jan</td><td>Round 2 submission and mentor sessions</td></tr>
+<tr><td>8 to 13 Jan</td><td>Hindi, referral slip, changes from mentor feedback, testing</td></tr>
+<tr><td>12 to 14 Jan</td><td>Video, README and final submission</td></tr></table>
+
+<div class="new"></div><h2 style="margin-top:0">2. Progress so far</h2>
+<h3>The health worker's app</h3>
+<div class="shots">
+<figure><img src="img/camera.png"><figcaption>Photo screen. The dashed line shows where to keep the sore or patch.</figcaption></figure>
+<figure><img src="img/result.png"><figcaption>Result. Blue marks the area that raised the score.</figcaption></figure>
+<figure><img src="img/list.png"><figcaption>Patient list. Each bar is one day of waiting, up to seven.</figcaption></figure></div>
+<p>The app keeps working without internet. I switched the server off, screened a patient, and the case was sent when the server came back. A dark or blurred photo gets one retake. If it is still unclear, the patient is referred.</p>
+<h3>The supervisor's page</h3>
+<div class="side"><figure><img src="img/supervisor.png"></figure><div>
+<p>Overdue patients come first, with the reason they did not go. The supervisor can add a plan to help, such as transport money or a camp date.</p>
+<p style="font-size:9pt;color:#555"><b>About these screenshots.</b> They are real screens from a test copy with a simulated camera. The patients are made up. Mouth photos are from the public Oral Images Dataset [1]. The model has seen them in training, so these screens are not proof of accuracy.</p></div></div>
+
+<div class="new"></div><h3 style="margin-top:0">Model results</h3>
+<p>I used 323 photos from the Oral Images Dataset [1]: 165 benign and 158 malignant lesions. I tested with five-fold cross-validation, so every photo was scored by a model that had not seen it. Photos that look alike were kept in the same part.</p>
+<table><tr><th>Measure</th><th>First model (MobileNetV3)</th><th>Current model (DINOv2)</th><th>95% range, current</th></tr>
+<tr><td>Malignant photos caught (sensitivity)</td><td>82% (129 of 158)</td><td><b>89% (140 of 158)</b></td><td>83 to 93%</td></tr>
+<tr><td>Benign photos cleared (specificity)</td><td>66% (109 of 165)</td><td><b>76% (126 of 165)</b></td><td>69 to 83%</td></tr>
+<tr><td>AUC (1 is perfect, 0.5 is a coin toss)</td><td>0.85</td><td><b>0.89</b></td><td>0.85 to 0.93</td></tr></table>
+<div class="two"><div>
+<p>The first model trained a whole small network and did not have enough photos. For the second I took DINOv2-small, which has already learned from a very large set of images, and trained only its last layer.</p>
+<p>Two more random splits caught 90% and 91%. When I shuffled the labels, the AUC was 0.48 and 0.38, no better than guessing, so I see no sign that answers leak into the test.</p></div>
+<table><tr><th>Current model</th><th>Flagged</th><th>Cleared</th></tr><tr><th>Malignant</th><td>140</td><td>18 missed</td></tr><tr><th>Benign</th><td>39 false alarms</td><td>126</td></tr></table></div>
+<p><b>What these numbers do not show.</b> They come from one dataset. I compared several networks on the same photos and kept the best, so they may be a little hopeful. The colour limits in the app were set later on these same scores, so they still need a test on new photos.</p>
+
+<h2>3. Blockers</h2>
+<h3>Solved</h3>
+<ul><li><b>The photos gave away the answer.</b> Benign files are about four times bigger than malignant ones. File size and shape alone reached an AUC of 0.80. After I made all photos the same size and quality, this fell to 0.52.</li>
+<li><b>The same mouth appeared twice.</b> My first duplicate check missed photos taken from a slightly different angle. I now group similar photos with image features: 323 photos in 282 groups.</li>
+<li><b>The browser and the laptop disagreed.</b> After the usual 8-bit compression, the same photo could get a different colour in the app. I now store the weights in 8 bits but calculate in full precision. Scores in the app and in Python match within 0.02 on the 10 photos I compared. The file is 26 MB.</li></ul>
+<h3>Still open</h3>
+<ul><li><b>The 90% goal is not met in the main test.</b> 18 of 158 malignant photos were missed.</li>
+<li><b>Colour and framing give some clues.</b> A tiny 8 by 8 pixel copy of each photo reaches an AUC of 0.70. The model does better, but part of its score may come from how the photo was taken.</li>
+<li><b>No healthy mouths and no patient IDs in the data.</b> The model cannot say a mouth is healthy, and one patient may still be in both training and testing.</li>
+<li><b>Any photo gets a score.</b> The app does not yet notice if the photo is not of a mouth.</li>
+<li><b>No real phone test yet.</b> A photo takes 0.3 to 0.45 seconds on my laptop. A low-cost phone will be slower.</li></ul>
+
+<div class="new"></div><h2 style="margin-top:0">4. Help needed</h2>
+<table><tr><th style="width:27%">Who can help</th><th>What I want to ask</th></tr>
+<tr><td>Dentist or oral cancer doctor</td><td>Are 7 days for a referral and 14 days for a second check sensible? Is the advice on the result screen safe? Does the marked area help or mislead?</td></tr>
+<tr><td>ASHA worker or health NGO</td><td>Is the photo screen easy to use during a home visit? Are the reasons right: cost, travel, fear, family, work?</td></tr>
+<tr><td>Machine learning mentor</td><td>Is my test on 323 photos fair? What is a good way to check that the model looks at the lesion and not at the framing? How should I reject photos that are not of a mouth?</td></tr>
+<tr><td>Web or mobile mentor</td><td>How can I make a 26 MB model load and run faster in the browser of a low-cost phone?</td></tr>
+<tr><td>Anyone with data access</td><td>Can you help me get access to the SMART Intraoral Images set on AIKosh [2]? It has 1,850 photos of 235 patients, including normal mouths. That would let me test on new people.</td></tr></table>
+<h2>What I will show in Round 3</h2>
+<ul><li>A live demo that opens from a link on a phone, with screening, referral and follow-up.</li>
+<li>A GitHub repository with setup steps, tests, training code and the full results.</li>
+<li>A short walkthrough video, including one case where the model is wrong and what the app does about it.</li></ul>
+<h2>References</h2>
+<p style="font-size:9.5pt">[1] Chandrashekar H S, Geetha Kiran A, Murali S, Dinesh M S, Nanditha B R. Oral Images Dataset, V2. Mendeley Data, 2021. doi:10.17632/mhjyrn35p4.2 (CC BY 4.0)<br>[2] SMART Intraoral Images Dataset. Ragas Dental College and Hospital. AIKosh, 2025. aikosh.indiaai.gov.in</p>
+</html>
