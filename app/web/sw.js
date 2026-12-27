@@ -1,7 +1,7 @@
 // Lets the app open without internet after the first visit. API replies are never cached.
-// Raise this number whenever the model changes, so phones fetch the new one.
-const CACHE = "mukh-drishti-v3";
-const FILES = ["/", "style.css", "app.js", "ui.js", "cases.js", "store.js", "model.js", "supervisor.html", "supervisor.js", "icon.svg",
+// Raise this number whenever the model or the design changes, so phones fetch the new one.
+const CACHE = "mukh-drishti-v5";
+const FILES = ["/", "style.css", "app.js", "ui.js", "cases.js", "store.js", "model.js", "supervisor.html", "supervisor.js", "about.html", "icon.svg",
   "manifest.webmanifest", "model/config.json", "vendor/ort.wasm.min.mjs", "vendor/ort-wasm-simd-threaded.mjs", "vendor/ort-wasm-simd-threaded.wasm"];
 
 self.addEventListener("install", (e) => e.waitUntil((async () => {

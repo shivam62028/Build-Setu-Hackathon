@@ -7,6 +7,7 @@ export const REASONS = {
   family: "Family did not agree", work: "Could not leave work", other: "Other",
 };
 const DAY = 24 * 60 * 60 * 1000;
+export const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 
 export const daysSince = (iso, now = Date.now()) => Math.max(0, Math.floor((now - Date.parse(iso)) / DAY));
 
@@ -19,14 +20,14 @@ export function bandFor(score, limits) {
 export function statusOf(c, cases, events, now = Date.now()) {
   const days = daysSince(c.created_at, now);
   if (c.referred) {
-    if (events.some((e) => e.case_id === c.id && e.type === "seen")) return { key: "seen", text: "Seen by doctor", urgent: false };
-    if (days >= REFERRAL_DAYS) return { key: "overdue", text: `Overdue, day ${days}`, urgent: true };
-    return { key: "waiting", text: `Waiting, day ${days}`, urgent: false };
+    if (events.some((e) => e.case_id === c.id && e.type === "seen")) return { key: "seen", text: "Seen by a doctor", urgent: false };
+    if (days >= REFERRAL_DAYS) return { key: "overdue", text: days > REFERRAL_DAYS ? `${plural(days - REFERRAL_DAYS, "day")} late to see a doctor` : "Must see a doctor today", urgent: true };
+    return { key: "waiting", text: `${plural(REFERRAL_DAYS - days, "day")} left to see a doctor`, urgent: false };
   }
   if (c.result === "amber") {
     if (cases.some((o) => o.previous_id === c.id)) return { key: "done", text: "Checked again", urgent: false };
-    if (days >= RECHECK_DAYS) return { key: "recheck", text: `Second check due, day ${days}`, urgent: true };
-    return { key: "planned", text: `Check again in ${RECHECK_DAYS - days} days`, urgent: false };
+    if (days >= RECHECK_DAYS) return { key: "recheck", text: days > RECHECK_DAYS ? `New photo is ${plural(days - RECHECK_DAYS, "day")} late` : "New photo needed today", urgent: true };
+    return { key: "planned", text: `New photo needed in ${plural(RECHECK_DAYS - days, "day")}`, urgent: false };
   }
   return { key: "done", text: "No follow-up needed", urgent: false };
 }

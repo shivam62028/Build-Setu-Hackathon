@@ -37,3 +37,9 @@ test("photo check", () => {
   assert.match(photoProblem(img(() => 120), 32, limits), /blurred/);
   assert.equal(photoProblem(img((p) => (p % 2 ? 80 : 160)), 32, limits), null);
 });
+test("status text is a plain sentence", () => {
+  const text = (x) => statusOf(x, [x], [], now).text;
+  assert.deepEqual([0, 6, 7, 8, 12].map((d) => text(c("a", "red", d))),
+    ["7 days left to see a doctor", "1 day left to see a doctor", "Must see a doctor today", "1 day late to see a doctor", "5 days late to see a doctor"]);
+  assert.deepEqual([13, 14, 15].map((d) => text(c("a", "amber", d))), ["New photo needed in 1 day", "New photo needed today", "New photo is 1 day late"]);
+});

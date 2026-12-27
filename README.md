@@ -1,28 +1,75 @@
 # Mukh Drishti
 
-A phone web app that helps health workers screen mouths for signs of oral cancer, and keeps each referred patient on a list until a doctor has seen them.
+**Spot a risky mouth sore early. Then make sure the patient gets to a doctor.**
 
-**This is a hackathon prototype. It is not a medical device and must not be used on real patients.** It gives a risk colour, never a diagnosis. A green result does not mean a mouth is healthy.
+Mukh Drishti is a phone app for ASHA workers, the health workers who visit families at home. It checks a photo of the mouth for signs of cancer, even without internet. A patient at risk stays on the worker's list until a doctor has seen them.
 
-## Run it
+| 1. Who needs help | 2. Photo result | 3. One patient |
+|---|---|---|
+| <img src="docs/screens/1-list.webp" width="250" alt="List of patients, with those late to see a doctor at the top"> | <img src="docs/screens/2-result.webp" width="250" alt="High risk result with three things to do now"> | <img src="docs/screens/3-patient.webp" width="250" alt="A patient's steps: screened, go to a doctor, seen by a doctor"> |
 
-Python 3.10 or newer. From this folder:
+*All patients shown are made up. The photos are from a public dataset.*
+
+## How it works
+
+1. **Take a photo.** The health worker asks permission and photographs the patient's mouth.
+2. **The phone checks it.** The app shows a result in seconds.
+3. **Send risky patients to a doctor.** They are asked to go within 7 days.
+4. **Follow up until they go.** If a patient is late, the app shows why, and a supervisor can plan help such as transport.
+
+| Result | What the health worker does |
+|---|---|
+| High risk | Asks the patient to see a doctor within 7 days |
+| Medium risk | Takes a new photo in 14 days |
+| Low risk | Checks again at the next routine visit |
+| Photo unclear | Asks the patient to see a doctor within 7 days |
+
+The supervisor sees every late patient and what is stopping them:
+
+<img src="docs/screens/4-supervisor.webp" alt="Supervisor page showing three patients who are late to see a doctor, and the reasons">
+
+## How good is the photo check?
+
+We tested it on 323 public photos. Each photo was checked by a version of the model that had not seen it.
+
+- It caught **140 of 158** cancer photos and missed 18.
+- It cleared **126 of 165** non-cancer photos and raised 39 false alarms.
+
+**This is a hackathon prototype. It is not a medical device and must not be used on real patients.** It does not give a diagnosis, and a low-risk result does not mean a mouth is healthy.
+
+## Try it
+
+You need Python 3.10 or newer. From this folder:
 
     pip install -r app/requirements.txt
     python -m uvicorn server:app --app-dir app --port 8000
 
-- Health worker page: http://localhost:8000 (use a phone-sized window)
-- Supervisor page: http://localhost:8000/supervisor.html
-- Access code: `demo`. Set the `ACCESS_CODE` environment variable to change it.
-- Data goes to a local SQLite file. Set `DATABASE_URL` to use PostgreSQL.
+| Page | Address |
+|---|---|
+| Health worker's app | http://localhost:8000 (use a phone-sized window) |
+| Supervisor's page | http://localhost:8000/supervisor.html |
+| How it works | http://localhost:8000/about.html |
 
-To add made-up patients (needs the prepared dataset, see `ml/README.md`):
+The access code is `demo`. Set the `ACCESS_CODE` environment variable to change it. On a phone, the live camera and offline use need an https address.
+
+Data goes to a local SQLite file. Set `DATABASE_URL` to use PostgreSQL. To add made-up patients (needs the prepared dataset, see `ml/README.md`):
 
     python app/demo_cases.py ml/data http://127.0.0.1:8000 demo
 
-On a phone, the live camera and offline use need an https address.
+## Known limits
 
-## Model result
+- The dataset has no patient IDs and no separate healthy group. Our testing groups photos that look alike, which may not catch every patient who appears twice.
+- The app checks light and blur only. It will still score a photo that is not of a mouth.
+- The 7 and 14 day limits, and the advice text, have not been checked by a doctor.
+- Everyone shares one access code. There are no separate logins yet.
+- Speed has been measured on a laptop only, not on a low-cost phone.
+
+## Technical details
+
+The phone side is a plain web app that saves cases in the browser and runs the model with ONNX Runtime Web. The server is FastAPI. In the code, the results are called red, amber, green and unclear.
+
+<details>
+<summary>Model, test results and checks</summary>
 
 The app uses a DINOv2-small network with only its last layer trained, stored in a 26 MB file. The data is 323 photos (165 benign, 158 malignant) from the public Oral Images Dataset. We used five-fold cross-validation with similar photos kept together, and scored photos with the same compressed network that the app runs.
 
@@ -44,13 +91,7 @@ The colour limits in the app were set afterwards on these same cross-validated s
 
 Checks for false clues, as AUC (0.5 is a coin toss): original file size and shape 0.80, the same after our clean-up 0.52, and an 8 by 8 pixel thumbnail 0.70.
 
-## Known limits
-
-- The dataset has no patient IDs and no separate healthy group. Our testing groups photos that look alike, which may not catch every patient who appears twice.
-- The app checks light and blur only. It will still score a photo that is not of a mouth.
-- The 7 and 14 day limits, and the advice text, have not been checked by a doctor.
-- Everyone shares one access code. There are no separate logins yet.
-- Speed has been measured on a laptop only, not on a low-cost phone.
+</details>
 
 ## Tests
 

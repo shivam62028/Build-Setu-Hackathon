@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How Mukh Drishti works</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d2560">
+</head>
+<body class="about">
+<header><a class="brand" href="/"><img src="icon.svg" alt="" width="34" height="34"><strong>Mukh Drishti</strong></a></header>
+<main class="wide">
+<div class="hero"><div>
+  <div><h1>Spot a risky mouth sore early. Then make sure the patient gets to a doctor.</h1>
+  <p>Mukh Drishti is a phone app for ASHA workers, who visit families at home. It checks a photo of the mouth for signs of cancer, even without internet.</p></div>
+  <div class="open"><a class="button" href="/">Open the health worker's app</a><a class="button" href="supervisor.html">Open the supervisor's page</a></div>
+</div></div>
+<div class="page">
+  <section><h2>How it works</h2>
+    <ol class="how">
+      <li><span data-icon="camera"></span><h3>1. Take a photo</h3><p>The health worker visits a home, asks permission and photographs the patient's mouth.</p></li>
+      <li><span data-icon="steady"></span><h3>2. The phone checks it</h3><p>The app looks for signs of risk and shows a result in seconds.</p></li>
+      <li><span data-icon="red"></span><h3>3. Send risky patients to a doctor</h3><p>A high-risk patient is asked to see a doctor within 7 days.</p></li>
+      <li><span data-icon="green"></span><h3>4. Follow up until they go</h3><p>The patient stays on the list until a doctor has seen them. If they are late, a supervisor helps.</p></li>
+    </ol></section>
+  <section><h2>What each result means</h2>
+    <dl class="meanings">
+      <div class="red"><dt><span data-icon="red"></span>High risk</dt><dd>See a doctor within 7 days.</dd></div>
+      <div class="amber"><dt><span data-icon="amber"></span>Medium risk</dt><dd>Take a new photo in 14 days.</dd></div>
+      <div class="green"><dt><span data-icon="green"></span>Low risk</dt><dd>Check again at the next routine visit.</dd></div>
+      <div class="unclear"><dt><span data-icon="unclear"></span>Photo unclear</dt><dd>See a doctor within 7 days, because the app could not judge the photo.</dd></div>
+    </dl></section>
+  <section class="follow"><div><h2>No patient is forgotten</h2><p>A patient who is told to see a doctor may not go, because of cost, distance or fear. The app shows who is late and why, so someone can help. Here is an example of a late patient:</p></div>
+    <ol class="journey"><li class="done"><b>Screened</b><span>15 December</span></li><li class="late"><b>Go to a doctor</b><span>by 22 December</span></li><li><b>Seen by a doctor</b><span>Not yet</span></li></ol></section>
+  <section><h2>How good is the photo check?</h2>
+    <p>We tested it on 323 public photos of mouth sores. Each photo was checked by a version of the model that had never seen it.</p>
+    <div class="score"><div><p><b>140 of 158</b> cancer photos were caught. 18 were missed.</p><i><i style="width:88.6%"></i></i></div>
+      <div><p><b>126 of 165</b> non-cancer photos were cleared. 39 were false alarms.</p><i><i style="width:76.4%"></i></i></div></div></section>
+  <section><h2>What it cannot do yet</h2>
+    <ul class="limits"><li>It is a student prototype. It does not give a diagnosis.</li><li>It has not been tested on real patients or checked by a doctor.</li><li>It cannot tell when a photo is not of a mouth.</li><li>A low-risk result does not prove that a mouth is healthy.</li></ul></section>
+</div>
+</main>
+<script type="module">
+import { icon } from "./ui.js";
+for (const el of document.querySelectorAll("[data-icon]")) el.replaceWith(icon(el.dataset.icon));
+</script>
+</body>
+</html>
